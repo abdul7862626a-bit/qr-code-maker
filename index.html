@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR Code Maker — Free, No Sign-Up</title>
+<meta name="description" content="Make a free QR code for any link, WhatsApp number or text. Download in one tap. No sign-up.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a0f0a;color:#f2f7ee;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background-image:radial-gradient(600px 400px at 80% -10%,rgba(163,230,53,.18),transparent),radial-gradient(500px 350px at -10% 110%,rgba(163,230,53,.10),transparent)}
+  .card{width:100%;max-width:480px;background:rgba(255,255,255,.04);border:1px solid rgba(163,230,53,.25);border-radius:24px;padding:28px;backdrop-filter:blur(8px)}
+  h1{font-size:28px;line-height:1.15} h1 span{color:#a3e635}
+  p.sub{color:#b9c7ae;margin:8px 0 20px;font-size:15px}
+  label{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#a3e635}
+  textarea{width:100%;margin:8px 0 16px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:#10160f;color:#fff;font-size:16px;min-height:76px;resize:vertical}
+  textarea:focus{outline:2px solid #a3e635;border-color:transparent}
+  .row{display:flex;gap:10px;align-items:center;margin-bottom:18px}
+  .row label{text-transform:none;letter-spacing:0;color:#d7e4cb;font-size:14px}
+  input[type=color]{width:44px;height:36px;border:none;background:none;cursor:pointer}
+  select{padding:9px;border-radius:10px;background:#10160f;color:#fff;border:1px solid rgba(255,255,255,.15)}
+  .qrwrap{background:#fff;border-radius:18px;padding:18px;display:flex;align-items:center;justify-content:center;min-height:260px}
+  .qrwrap img{width:240px;height:240px;image-rendering:pixelated}
+  .qrwrap .hint{color:#555;font-size:14px;text-align:center}
+  button{width:100%;margin-top:16px;padding:15px;border:none;border-radius:14px;background:#a3e635;color:#131a08;font-size:17px;font-weight:800;cursor:pointer;transition:transform .12s}
+  button:active{transform:scale(.98)} button:disabled{opacity:.45;cursor:not-allowed}
+  .foot{text-align:center;color:#8fa184;font-size:13px;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="card">
+  <h1>QR Code <span>Maker</span></h1>
+  <p class="sub">Paste any link, WhatsApp number or text — your QR code is ready instantly. Free, no sign-up.</p>
+  <label for="text">Your link or text</label>
+  <textarea id="text" placeholder="https://example.com  —  or type anything"></textarea>
+  <div class="row">
+    <label for="color">Colour</label>
+    <input type="color" id="color" value="#000000">
+    <label for="size">Size</label>
+    <select id="size"><option value="512">512 px</option><option value="1024" selected>1024 px</option><option value="2048">2048 px</option></select>
+  </div>
+  <div class="qrwrap" id="wrap"><div class="hint">Your QR code will appear here 👆</div></div>
+  <button id="download" disabled>⬇ Download QR Code</button>
+  <div class="foot">Made for sharing — print it, post it, scan it.</div>
+</main>
+<script>
+  const textEl=document.getElementById('text'),colorEl=document.getElementById('color'),
+        sizeEl=document.getElementById('size'),wrap=document.getElementById('wrap'),
+        btn=document.getElementById('download');
+  let timer=null,currentUrl='';
+  function qrUrl(){
+    const t=textEl.value.trim(); if(!t) return '';
+    const c=colorEl.value.replace('#','');
+    return 'https://api.qrserver.com/v1/create-qr-code/?size='+sizeEl.value+'x'+sizeEl.value+
+           '&margin=16&color='+c+'&data='+encodeURIComponent(t);
+  }
+  function render(){
+    currentUrl=qrUrl();
+    if(!currentUrl){wrap.innerHTML='<div class="hint">Your QR code will appear here 👆</div>';btn.disabled=true;return;}
+    wrap.innerHTML='<img alt="Your QR code" src="'+currentUrl+'">';
+    btn.disabled=false;
+  }
+  [textEl,colorEl,sizeEl].forEach(el=>el.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(render,250);}));
+  btn.addEventListener('click',async()=>{
+    if(!currentUrl)return;
+    try{
+      const r=await fetch(currentUrl); const b=await r.blob();
+      const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+      a.download='qr-code.png'; a.click(); URL.revokeObjectURL(a.href);
+    }catch(e){ window.open(currentUrl,'_blank'); }
+  });
+</script>
+</body>
+</html>
